@@ -25,9 +25,11 @@ tmavé téma (pozadí `#1b0102`, růžové písmo, karta `#391115`). Vstupné by
   sekce. Nastavení v proměnných `--bg-photo-*` na `:root` (viditelnost 8 %, rozmazání 2 px, střed 69 % / 26 %,
   velikost 1, ostrá část 55 %). Jen na počítači (šířka ≥ 900 px na šířku), na mobilu se nezobrazuje. Ladění posuvníky: `navrhy/ladeni-pozadi.html` (jen lokálně, přes http server).
 - **Kde nás uslyšíte** (hero pod logem): karty `.gig` s `data-end` (konec koncertu, ISO s časovou
-  zónou) – po skončení se karta sama schová, bez karet se schová celý blok. Nový koncert = zkopírovat
-  `<article class="gig">`.
-- **Odehráno** (sekce `.past`, nejnovější první): mřížka menších karet `.ticket` (fotka nahoře,
+  zónou) – po skončení se karta sama přesune do „Odehráno“ jako karta bez fotek (místo fotky velké
+  datum, pod ním štítek `data-label` – výchozí „Koncert“, místo a poznámka); bez karet se schová celý
+  blok. Nový koncert = zkopírovat `<article class="gig">`. Až k odehranému koncertu dorazí fotky,
+  `.gig` se smaže a do `.past__list` se napíše normální karta `.ticket` s fotkami (viz níž).
+- **Odehráno** (sekce `.past`, nejnovější první – řadí se podle `data-date` na kartě): mřížka menších karet `.ticket` (fotka nahoře,
   pod ní štítek, nadpis, řádek datum · místo a tlačítko „Fotky“ obrysem). Karty se v prolínání
   střídají (posun o půl intervalu). Výřez fotky v kartě: `--x/--y` a `--zoom` na `<img>`.
   Atributy karty: `data-dir` (složka fotek), `data-count`, `data-title` (nadpis galerie),

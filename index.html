@@ -261,6 +261,26 @@
     transition: opacity 1.8s ease;
   }
   .ticket__photo img.is-on { opacity: 1; }
+  /* past event without photos (yet): the date takes the place of the photo */
+  .ticket__photo--date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding-bottom: 6%;
+    background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--ink) 9%, transparent), transparent 70%);
+    font-size: 15px;
+    font-style: italic;
+    letter-spacing: .3em;
+  }
+  .ticket__photo--date .display {
+    font-size: clamp(64px, 7vw, 92px);
+    font-style: normal;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
   .ticket__zoom {
     position: absolute;
     inset: 0;
@@ -509,8 +529,10 @@
       <img src="assets/divoce-logo-ruzova.svg" alt="Divoce! chceme liDI, chceme VOlnost, chceme hodně tanCE">
     </h1>
 
-    <!-- Upcoming concerts: a card hides itself once data-end has passed,
-         the whole block hides when no card is left. -->
+    <!-- Upcoming concerts: once data-end has passed, a card moves itself to
+         "Odehráno" (as a card without photos, the date in place of the photo);
+         the whole block hides when no card is left. Optional data-label
+         = label on the past card (default "Koncert"). -->
     <section class="gigs" aria-labelledby="gigs-title">
       <h2 class="label" id="gigs-title">Kde nás uslyšíte</h2>
       <div class="gigs__list">
@@ -533,12 +555,13 @@
     </section>
   </section>
 
-  <!-- Past events, newest first. Each card: data-dir (photos NN.jpg, nahled/NN.jpg,
+  <!-- Past events, newest first (sorted by data-date, ended concerts from
+       "Kde nás uslyšíte" are slotted in). Each card: data-dir (photos NN.jpg, nahled/NN.jpg,
        uvod/NN.jpg = pre-toned intro set), data-count, gallery title + photographer credit. -->
   <section class="past" aria-labelledby="past-title">
     <h2 class="label" id="past-title">Odehráno</h2>
     <div class="past__list">
-      <article class="ticket" data-dir="assets/koncert-2026-10-31/" data-count="27"
+      <article class="ticket" data-date="2026-10-31" data-dir="assets/koncert-2026-10-31/" data-count="27"
                data-title="Fotky z&nbsp;koncertu · 31.&nbsp;10.&nbsp;2026" data-credit="Foto: Tomáš Kubelka">
         <div class="ticket__photo">
           <img class="is-on" src="assets/koncert-2026-10-31/uvod/01.jpg" alt="" style="--x:50%;--y:70%">
@@ -556,7 +579,7 @@
         </div>
       </article>
 
-      <article class="ticket" data-dir="assets/sestra-2026-10-21/" data-count="9"
+      <article class="ticket" data-date="2026-10-21" data-dir="assets/sestra-2026-10-21/" data-count="9"
                data-title="Fotky · Sestra Pardubického kraje 2026" data-credit="Foto: Tomáš Karlík">
         <div class="ticket__photo">
           <img class="is-on" src="assets/sestra-2026-10-21/uvod/01.jpg" alt="" style="--x:45%;--y:60%">
@@ -608,11 +631,30 @@
 
 <script>
 (() => {
-  // Upcoming concerts: hide the ones that are over
+  // Upcoming concerts that are over move to "Odehráno" as cards without photos
   const now = Date.now();
+  const pastList = document.querySelector('.past__list');
+  const toPastCard = gig => {
+    const end = new Date(gig.dataset.end);
+    const note = gig.querySelector('.gig__note');
+    const card = document.createElement('article');
+    card.className = 'ticket';
+    card.dataset.date = gig.dataset.end;
+    card.innerHTML = `
+      <p class="ticket__photo ticket__photo--date"><span class="display">${gig.querySelector('.gig__day').innerHTML}</span>${end.getFullYear()}</p>
+      <div class="ticket__body">
+        <span class="label">${gig.dataset.label || 'Koncert'}</span>
+        <h3 class="display">${gig.querySelector('.gig__place').innerHTML}</h3>
+        ${note ? `<p class="ticket__sub">${note.innerHTML}</p>` : ''}
+      </div>`;
+    return card;
+  };
   document.querySelectorAll('.gig[data-end]').forEach(g => {
-    if (Date.parse(g.dataset.end) < now) g.hidden = true;
+    if (Date.parse(g.dataset.end) < now) { pastList.append(toPastCard(g)); g.remove(); }
   });
+  [...pastList.children]
+    .sort((a, b) => Date.parse(b.dataset.date) - Date.parse(a.dataset.date))
+    .forEach(c => pastList.append(c));
   const gigs = document.querySelector('.gigs');
   if (gigs && !gigs.querySelector('.gig:not([hidden])')) gigs.hidden = true;
 
